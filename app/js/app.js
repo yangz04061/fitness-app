@@ -87,11 +87,12 @@ function renderDay(date) {
     <div class="badges"><span class="badge">第 ${day.week} / 52 周</span><span class="badge">${esc(block.short)}</span>
       <span class="badge ph-${day.phase}">${esc(day.label)}</span>${log.done ? '<span class="badge ok">已完成</span>' : ''}</div>
     <h2>${esc(sess.title)} <small>${esc(sess.sub)}</small></h2>
-    ${sess.items.length ? `<p class="muted">${esc(day.desc)}</p>` : ''}</section>`;
+    ${sess.items.length ? `<p class="muted">${esc(day.desc)}</p>` : ''}
+    ${sess.tips?.length ? `<ul class="tips">${sess.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
 
   if (sess.items.length) {
     html += shoulderWarning(date);
-    html += `<details class="card"><summary><strong>热身</strong>（8–10 分钟）</summary><ul>${sess.warmup.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>`;
+    html += `<details class="card"><summary><strong>热身</strong>（10–15 分钟，视频建议多做：热身越充分，大脑越快进入训练状态）</summary><ul>${sess.warmup.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>`;
     html += sess.items.map((it, i) => itemCard(date, day, it, i, log)).join('');
     if (sess.core.length) html += coreCard(date, sess, log);
   } else {
@@ -197,7 +198,7 @@ function onSetChange(row, el) {
       if (wIn.value === '' && wIn.placeholder !== '') { wIn.value = wIn.placeholder; v.w = num(wIn.value); }
       const rg = P.parseRange(t);
       if (rIn.value === '' && rg) { rIn.value = rg.lo; v.r = rg.lo; }
-      startTimer(P.EXERCISES[ex].compound ? 120 : 90);
+      startTimer(P.restSeconds(ex, t));
     }
   } else {
     v[f] = num(el.value);
@@ -398,7 +399,7 @@ function renderSettings() {
       <p class="muted small">数据只保存在这台手机上，服务器不保存任何内容。建议每月导出一次备份；换手机或换网址时用导入恢复。</p></section>
     <section class="card"><h3>危险操作</h3>
       <button type="button" class="btn danger" data-action="reset">清除全部数据</button></section>
-    <p class="muted small center">三分化训练计划 v1.0 · 离线可用 · 数据仅存本机</p>`;
+    <p class="muted small center">三分化训练计划 v1.1 · 离线可用 · 数据仅存本机</p>`;
 }
 
 function onSettingChange(el) {

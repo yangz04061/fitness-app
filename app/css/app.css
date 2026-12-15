@@ -57,6 +57,8 @@ details[open] summary { margin-bottom: 4px; }
 .ex-head h3 { font-size: 1.05rem; margin: 0; }
 .ex-no { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--fg); color: var(--card); display: grid; place-items: center; font-weight: 700; }
 .warn-ico { color: var(--warn); }
+.tips { margin: 6px 0 0; padding-left: 1.1rem; font-size: .88rem; }
+.tips li { margin: 2px 0; }
 .sug { margin: 8px 0; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
 .sug small { display: block; color: var(--muted); }
 .note { margin: 4px 0; font-size: .9rem; color: var(--muted); }

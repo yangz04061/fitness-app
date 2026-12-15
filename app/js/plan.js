@@ -67,55 +67,59 @@ export function scheduleFor(mode, week) {
 // start = 新手起始参考重量（kg，哑铃为单只）；inc = 最小加重档位
 export const EXERCISES = {
   bench: { name: '杠铃卧推', target: '胸', equip: '杠铃 / 史密斯', start: 20, inc: 2.5, compound: true, shoulderRisk: true,
-    cue: '握距同肩或略宽，肘部与躯干约 45°，下放到下胸，肩胛全程收紧下沉。', alt: '史密斯卧推或器械推胸（右肩不适时）' },
+    cue: '眼睛在杠正下方；挺胸、肩胛后缩，髋先顶起再放下；脚跟踩死往斜后方蹬。肘不高过肩（右肩不适时肘与躯干约 45°），下放时肩胛后倾内收，触胸。主项始终 RPE 8，不做力竭、不让人帮推。',
+    alt: '史密斯卧推或器械推胸（右肩不适时）' },
   inclineDb: { name: '哑铃上斜卧推', target: '上胸', equip: '哑铃 + 30° 凳', start: 7, inc: 2, perHand: true,
     cue: '凳子调到 30°，可以半对握（掌心略相对），下放到肩线略下。', alt: '器械上斜推胸' },
   pushdown: { name: '绳索下压', target: '三头', equip: '龙门架 + 绳索', start: 12.5, inc: 2.5,
     cue: '大臂贴身不动，底部把绳子向两侧分开。' },
   dips: { name: '双杠臂屈伸', target: '下胸 · 三头', equip: '双杠 / 辅助器', start: 0, inc: 2.5, bodyweight: true, shoulderRisk: true,
-    cue: '身体略前倾，下放到大臂与地面平行即可，不追求深度。辅助器可记负数，如 -20 表示辅助 20 kg。', alt: '绳索下压（右肩疼痛 >3 分时）' },
+    cue: '身体略前倾，下放到大臂与地面平行即可，不追求深度。做不了先做退阶：跪在垫子上撑凳子做下胸支撑。辅助器可记负数，如 -20 表示辅助 20 kg。', alt: '绳索下压（右肩疼痛 >3 分时）' },
   skull: { name: '哑铃仰卧臂屈伸', target: '三头长头', equip: '哑铃 + 平凳', start: 5, inc: 1, perHand: true,
-    cue: '大臂微向头后倾斜并固定，只动小臂。', alt: '单手绳索下压' },
+    cue: '肩屈位：大臂微向头后倾斜并固定，只动小臂。视频建议练一个月左右、肘部疲劳累积时换成绳索下压（肩伸位）。', alt: '单手绳索下压' },
   latRaise: { name: '肩胛面侧平举', target: '肩中束', equip: '哑铃', start: 4, inc: 1, perHand: true,
     cue: '手臂向前约 30°（肩胛骨平面），抬到与肩同高，不耸肩。' },
   yRaise: { name: 'Y 字侧平举', target: '肩中束', equip: '哑铃 / 绳索', start: 4, inc: 1, perHand: true, shoulderRisk: true,
-    cue: '手臂呈 Y 字向斜上方抬起，拇指略朝上。', alt: '肩胛面侧平举（右肩不适时）' },
+    cue: '在外旋位置向侧上方抬，抬到肩胛面高度就停，三头二头和背都借不上力。每组先做 10 次，歇 5 秒，再做到接近力竭；组间 30–60 秒即可。', alt: '肩胛面侧平举（右肩不适时）' },
   latPull: { name: '宽握高位下拉', target: '背阔', equip: '下拉器', start: 32.5, inc: 5,
     cue: '拉到锁骨附近，手肘往裤兜方向带，不要拉到颈后。' },
-  sArmPull: { name: '单手钢线下拉', target: '背阔', equip: '龙门架', start: 10, inc: 2.5,
-    cue: '身体略侧倾，手肘沿体侧下拉到髋部，顶端充分伸展。' },
-  neutralPull: { name: '对握下拉', target: '背 · 肩后束', equip: '下拉器 + 对握把', start: 32.5, inc: 5,
-    cue: '挺胸，下拉到上胸，顶部充分伸展。动作质量优先。' },
+  sArmPull: { name: '单手钢线下拉', target: '背阔', equip: '龙门架 + 凳子', start: 10, inc: 2.5,
+    cue: '滑轮调到斜上方，让拉的方向和背阔肌纤维一致；坐在凳子上固定身体。把手对握或略外旋（不要完全反手）。离心时往背后吸气，全程张力在背上，最后肩胛下沉对抗住。' },
+  neutralPull: { name: '对握下拉', target: '背 · 大圆肌', equip: '下拉器 + 对握把', start: 32.5, inc: 5,
+    cue: '挺胸，下拉到上胸，顶部充分伸展。这是拉日要逐步加重量的动作：感觉不好就 4 组都做 12 次，熟练后可以做到 8 次。' },
   dbRow: { name: '单手哑铃划船', target: '背', equip: '哑铃 + 平凳', start: 14, inc: 2,
     cue: '往髋部方向拉，背保持平直，不耸肩。' },
   machineRow: { name: '单手器械划船', target: '背', equip: '划船器械', start: 20, inc: 5,
     cue: '胸贴靠垫，手肘向后向下拉。', alt: '单手哑铃划船' },
-  wideRow: { name: '坐姿开肘划船', target: '肩后束 · 中下斜方', equip: '坐姿划船 / 龙门架', start: 20, inc: 2.5,
-    cue: '宽握，手肘外展约 60–70°，拉向下胸，挤压肩胛。' },
+  wideRow: { name: '坐姿开肘划船', target: '中下斜方 · 肩后束', equip: '坐姿划船 / 龙门架', start: 20, inc: 2.5,
+    cue: '宽握开肘，拉向下胸，用中下斜方去感觉肩胛内收；要慢，不要抡甩借力。视频强调：肩胛后缩能力练好了，肩痛会改善很多（对右肩重点）。',
+    alt: '健身房有海豹划船就优先换成海豹划船' },
   facePull: { name: '绳索面拉', target: '肩后束 · 肩袖', equip: '龙门架 + 绳索', start: 10, inc: 2.5,
     cue: '拉向额头，同时外旋，双手拉到耳侧。对右肩有保护作用。' },
-  cableCurl: { name: '钢线弯举', target: '二头', equip: '龙门架', start: 12.5, inc: 2.5,
-    cue: '大臂贴身，顶端停顿 1 秒。' },
+  cableCurl: { name: '钢线弯举（肩屈位）', target: '二头', equip: '龙门架 / 牧师凳', start: 12.5, inc: 2.5,
+    cue: '大臂抬起放在身前（类似牧师凳角度），手腕勾住不塌、略外旋；放到快伸直就停，顶端挤紧。三组做到位就够。' },
   dbCurl: { name: '哑铃弯举', target: '二头', equip: '哑铃', start: 7, inc: 1, perHand: true,
     cue: '大臂贴身不动，慢放。' },
   extRot: { name: '侧卧哑铃外旋', target: '肩袖', equip: '轻哑铃', start: 1.5, inc: 0.5, perHand: true,
     cue: '手肘夹毛巾贴身，慢起慢放。右侧多做 1 组。' },
   dbRdl: { name: '哑铃罗马尼亚硬拉', target: '腘绳 · 臀', equip: '哑铃', start: 14, inc: 2, perHand: true, compound: true,
-    cue: '屁股向后推，背平，哑铃贴腿下放到膝盖下方即可。' },
+    cue: '屁股向后推（主动屈髋），背平，小腿基本垂直；背阔收紧让哑铃贴腿，下放到膝盖附近即可；起身时蹬地、用臀转起来。' },
   bbRdl: { name: '杠铃罗马尼亚硬拉', target: '腘绳 · 臀', equip: '杠铃', start: 30, inc: 5, compound: true,
-    cue: '握距略宽于肩，杠铃贴腿下放到膝盖位，骨盆中立，瓦式呼吸撑腹压。' },
+    cue: '握距略宽于肩，脚与肩同宽；胸腔中立不猛挺胸，肩胛收紧；瓦式呼吸撑腹压。背阔收紧让杠铃贴腿，只下放到膝盖附近；小腿垂直，视线约 45° 向下；起身蹬地、用臀转起来，顶端不要往前顶髋。不到力竭。' },
   slRdl: { name: '单腿硬拉', target: '臀 · 腘绳', equip: '哑铃', start: 8, inc: 2, perHand: true,
-    cue: '以髋为轴转动，支撑脚全脚掌抓地，肩和后脚同步移动，身体不翻转。', alt: '哑铃罗马尼亚硬拉' },
+    cue: '以髋为轴"转"下去而不是"放"下去，骨盆和胸腔对齐；支撑脚脚趾抓地、全脚掌踩死，重心在脚中间；抬起的腿保持内收内旋，肩动脚就动，身体不翻转。屈髋受限就只下到腰不弯的位置。不稳可以扶棍或墙，12 次不力竭。',
+    alt: '哑铃罗马尼亚硬拉' },
   goblet: { name: '高脚杯深蹲', target: '股四', equip: '哑铃 / 壶铃', start: 14, inc: 2, compound: true,
-    cue: '脚尖和膝盖同向，蹲到背能保持挺直的深度。' },
+    cue: '双手夹住哑铃托在锁骨前；膝盖和脚尖同向；15 次要连贯，不站直歇气，下蹲吸气、起身呼气。脚踝背屈受限：先做箱式深蹲（身后放凳子，碰到停一下再起），或穿深蹲鞋、缩小幅度。',
+    alt: '箱式高脚杯深蹲（踝或髋活动度不够时）' },
   frontSquat: { name: '颈前深蹲', target: '股四', equip: '杠铃 / 史密斯', start: 20, inc: 2.5, compound: true,
-    cue: '手肘抬高，躯干直立；踝关节活动度不足可垫高脚跟。', alt: '高脚杯深蹲或史密斯深蹲' },
+    cue: '手肘抬高，躯干直立，动作连贯；踝关节活动度不足可垫高脚跟或穿深蹲鞋。', alt: '高脚杯深蹲或史密斯颈前深蹲' },
   bulgarian: { name: '保加利亚分腿蹲', target: '臀 · 股四', equip: '凳子 + 哑铃', start: 0, inc: 2, perHand: true, bodyweight: true,
-    cue: '重心在前腿，后腿只负责平衡；主动屈髋，蹬地时伸膝伸髋。' },
+    cue: '后腿放松不发力；主动屈髋屈膝，重心在前腿，前腿张力一直拉满；起身直接蹬地伸膝伸髋，不往后坐。每下都换气，别憋气。不到力竭，留 2–3 次。' },
   legPress: { name: '腿举机', target: '股四 · 臀', equip: '腿举机', start: 40, inc: 10,
     cue: '下放到膝盖约 90°，腰不离开靠背。', alt: '腿弯举机或史密斯深蹲（门店没有腿举机时）' },
-  backExt: { name: '山羊挺身', target: '臀 · 腘绳 · 竖脊', equip: '罗马椅', start: 0, inc: 2.5, bodyweight: true,
-    cue: '膝盖微屈不锁死，臀部发力，上身保持一体，不过度后仰。' },
+  backExt: { name: '山羊挺身', target: '腘绳 · 臀 · 竖脊', equip: '罗马椅', start: 0, inc: 2.5, bodyweight: true,
+    cue: '膝盖微屈不锁死，脚尖略内八、膝盖略往外抗；屈髋下放，上身保持一体。腰酸说明屈髋受限或竖脊肌弱，先徒手做。不到力竭。' },
   machineChest: { name: '器械推胸', target: '胸', equip: '推胸器械', start: 25, inc: 5,
     cue: '座椅高度让把手对准中胸，肩胛收紧。' },
   seatedRow: { name: '坐姿划船', target: '背', equip: '坐姿划船', start: 30, inc: 5,
@@ -125,6 +129,8 @@ export const EXERCISES = {
 // ---------------------------------------------------------------- 各阶段动作模板
 // tech：'fail' 最后一组力竭 / 'rp' 力竭+歇5秒+5次 / 'y' Y字 10+歇5秒+力竭
 const T = (ex, sets, reps, opt = {}) => ({ ex, sets, reps, ...opt });
+
+const MACHINE_ROW_NOTE = '视频原版：第 1 周最后 1 组"力竭 + 歇 5 秒 + 5 次"，之后每周多 1 组这样的组，做满后减到 2 组、加重、不力竭，再循环。本计划为保护新手，最多 2 组力竭。';
 
 const UPPER = [
   T('machineChest', 3, '10-12'),
@@ -156,14 +162,16 @@ export const TEMPLATES = [
       T('dbRdl', 3, '10-12'),
       T('goblet', 3, '12-15'),
       T('bulgarian', 3, '10', { side: true }),
-      T('legPress', 3, '12-15', { tech: 'rp' }),
+      T('legPress', 3, '12-15'),
       T('backExt', 3, '10-12'),
     ],
     upper: UPPER,
   },
   { // 阶段 2：向原版靠拢
     push: [
-      T('bench', 4, null, { scheme: [12, 10, 8, 8], warm: '空杆 1 组 15 次' }),
+      T('bench', 3, null, { schemeByPhase: [[12, 10, 8], [12, 8, 8], [8, 8, 8]],
+        warm: '约 20RM 的轻重量 15 次（刷动作熟练度）',
+        note: '视频卧推路线：热身 15 次 + 12/10/8 → 12/8/8 → 8/8/8，全部 RPE 8。' }),
       T('inclineDb', 4, '10-12', { tech: 'fail' }),
       T('pushdown', 4, '12-15', { tech: 'fail' }),
       T('skull', 4, '12-15', { tech: 'fail' }),
@@ -171,33 +179,8 @@ export const TEMPLATES = [
     ],
     pull: [
       T('sArmPull', 4, '12', { tech: 'rp', side: true }),
-      T('neutralPull', 4, '8-12', { tech: 'fail' }),
-      T('machineRow', 4, '10', { tech: 'rp', side: true }),
-      T('wideRow', 4, '12-15'),
-      T('cableCurl', 3, '12'),
-      T('facePull', 2, '15'),
-    ],
-    legs: [
-      T('slRdl', 3, '12', { side: true }),
-      T('bulgarian', 3, '10', { side: true }),
-      T('goblet', 3, '15'),
-      T('bbRdl', 3, '12'),
-      T('backExt', 3, '8-10'),
-    ],
-    upper: UPPER,
-  },
-  { // 阶段 3：原版三分化
-    push: [
-      T('bench', 4, null, { scheme: [8, 8, 8, 8], warm: '空杆、50% 重量各 1 组' }),
-      T('inclineDb', 4, '12', { tech: 'fail' }),
-      T('dips', 4, '12', { tech: 'fail', note: '右肩疼痛 >3 分就换回绳索下压。' }),
-      T('skull', 4, '12-15', { tech: 'fail' }),
-      T('yRaise', 3, '12-15', { tech: 'y' }),
-    ],
-    pull: [
-      T('sArmPull', 4, '12', { tech: 'rp', side: true }),
-      T('neutralPull', 4, '8-12', { tech: 'fail' }),
-      T('machineRow', 4, '10', { tech: 'rp', side: true }),
+      T('neutralPull', 4, '8-12'),
+      T('machineRow', 4, '10', { tech: 'rp', side: true, note: MACHINE_ROW_NOTE }),
       T('wideRow', 4, '12-15'),
       T('cableCurl', 3, '12'),
       T('facePull', 2, '15'),
@@ -205,7 +188,33 @@ export const TEMPLATES = [
     legs: [
       T('slRdl', 4, '12', { side: true }),
       T('bulgarian', 4, '10', { side: true }),
-      T('frontSquat', 3, '12'),
+      T('goblet', 3, '15'),
+      T('bbRdl', 3, '12'),
+      T('backExt', 3, '8'),
+    ],
+    upper: UPPER,
+  },
+  { // 阶段 3：原版三分化
+    push: [
+      T('bench', 4, null, { schemeByPhase: [[8, 8, 8, 8], [6, 6], [6, 6, 6]], warm: '空杆 15 次、约 50% 重量 8 次',
+        note: '视频卧推路线：4×8 → 热身外只做 2 组 6 次 → 3 组 6 次，RPE 8。6 次组可以歇 3–5 分钟。' }),
+      T('inclineDb', 4, '12', { tech: 'fail' }),
+      T('dips', 4, '12', { tech: 'fail', note: '右肩疼痛 >3 分就换回绳索下压。' }),
+      T('skull', 4, '12-15', { tech: 'fail' }),
+      T('yRaise', 3, '12-15', { tech: 'y' }),
+    ],
+    pull: [
+      T('sArmPull', 4, '12', { tech: 'rp', side: true }),
+      T('neutralPull', 4, '8-12'),
+      T('machineRow', 4, '10', { tech: 'rp', side: true, note: MACHINE_ROW_NOTE }),
+      T('wideRow', 4, '12-15'),
+      T('cableCurl', 3, '12'),
+      T('facePull', 2, '15'),
+    ],
+    legs: [
+      T('slRdl', 4, '12', { side: true }),
+      T('bulgarian', 4, '10', { side: true }),
+      T('frontSquat', 3, '12-15', { note: '视频目标 3 组 15 次，先从 12 次做起。' }),
       T('bbRdl', 3, '12'),
       T('backExt', 3, '8', { note: '可以抱杠铃片负重。' }),
     ],
@@ -213,15 +222,15 @@ export const TEMPLATES = [
   },
   { // 阶段 4：力量提升
     push: [
-      T('bench', 4, null, { schemeByPhase: [[6, 6], [6, 6, 6], [6, 6, 6, 6]], warm: '空杆、50%、75% 重量各 1 组',
-        note: '视频卧推路线：热身外 2 组 6 次 → 3 组 → 4 组。' }),
+      T('bench', 4, null, { schemeByPhase: [[6, 6, 6, 6], [5, 5], [5, 5, 5]], warm: '空杆、50%、75% 重量各 1 组',
+        note: '视频卧推路线：4×6 → 2 组 5 次 → 3 组 5 次，始终 RPE 8。5 次组可以歇 3–5 分钟（视频说 3–8 分钟都可以）。' }),
       T('inclineDb', 4, '8-10', { tech: 'fail' }),
       T('dips', 4, '10', { tech: 'fail' }),
       T('skull', 4, '12', { tech: 'fail' }),
       T('yRaise', 3, '12-15', { tech: 'y' }),
     ],
     pull: [
-      T('neutralPull', 4, '6-8', { tech: 'fail' }),
+      T('neutralPull', 4, '6-8'),
       T('sArmPull', 4, '10', { tech: 'rp', side: true }),
       T('machineRow', 4, '8-10', { tech: 'rp', side: true }),
       T('wideRow', 4, '12'),
@@ -244,13 +253,13 @@ export const BLOCKS = [
     goal: '学会动作、建立发力感。卧推从空杆起步，以器械和哑铃为主。',
     notes: ['暂不做双杠臂屈伸、Y 字侧平举（保护右肩）', '前 8 周不做力竭；第 9–12 周只在器械孤立动作最后一组力竭'] },
   { short: '阶段2 向原版靠拢', name: '第 2 阶段 · 向原版靠拢',
-    goal: '换入视频原动作：单手钢线下拉、单手器械划船、单腿硬拉、杠铃罗马尼亚硬拉；卧推 12-10-8-8。',
-    notes: ['Y 字侧平举只在右肩疼痛 ≤3 分时做', '按视频"一次进阶 / 二次进阶"使用力竭组，每个动作最多两组'] },
+    goal: '换入视频原动作：单手钢线下拉、单手器械划船、单腿硬拉、杠铃罗马尼亚硬拉；卧推按视频起步：热身 15 次 + 12/10/8 → 12/8/8 → 8/8/8。',
+    notes: ['Y 字侧平举只在右肩疼痛 ≤3 分时做', '按视频"一次进阶 / 二次进阶"使用力竭组，每个动作最多两组', '腿日按视频原版全部不力竭：单腿硬拉 4×12、保加利亚 4×10，后三个动作各 3 组'] },
   { short: '阶段3 原版三分化', name: '第 3 阶段 · 原版三分化',
-    goal: '执行凯圣王 · 谭成义原版动作和容量：卧推 4×8，加入双杠臂屈伸和颈前深蹲。',
-    notes: ['双杠臂屈伸时右肩疼痛 >3 分就换回绳索下压', '颈前深蹲踝活动度不够可以垫高脚跟或用史密斯'] },
+    goal: '执行凯圣王 · 谭成义原版动作和容量：卧推 4×8 → 2×6 → 3×6，加入双杠臂屈伸和颈前深蹲。',
+    notes: ['双杠臂屈伸时右肩疼痛 >3 分就换回绳索下压', '颈前深蹲踝活动度不够可以垫高脚跟、用史密斯，或继续做高脚杯深蹲'] },
   { short: '阶段4 力量提升', name: '第 4 阶段 · 力量提升',
-    goal: '按视频卧推路线 2×6 → 3×6 → 4×6，主项降次数、加重量。',
+    goal: '按视频卧推路线 4×6 → 2×5 → 3×5，主项降次数、加重量，始终 RPE 8。',
     notes: ['第 52 周做年度复测，记录各主项 8RM', '之后在设置里把开始日期改成新的周一，开始下一轮'] },
 ];
 
@@ -258,8 +267,12 @@ export const PRINCIPLES = [
   'RPE = 自觉用力程度，10 为力竭；RPE 8 = 做完还能再做 2 次。',
   '双进阶：同一重量先把每组做到次数上限（RPE ≤ 8），再加最小一档重量，次数回到下限。',
   '每次只改一个变量：先提强度（力竭组）→ 再加组 → 再加重量。',
-  '每个动作最多两组力竭；卧推、深蹲、硬拉等自由重量复合动作不做力竭。',
-  '组间休息：复合动作 2 分钟，孤立动作 60–90 秒。',
+  '每个动作最多两组力竭；卧推、深蹲、硬拉等自由重量复合动作不做力竭。只有重量轻、借不上力的单关节动作（侧平举、下压、弯举等）才做力竭。',
+  '组间休息看强度：5–6 次的大重量组歇 3–5 分钟；12 次左右的组 1.5–3 分钟；侧平举这类轻重量 30–60 秒。以下一组能做满目标次数为准，不死守秒数。',
+  '腿日组间可以摸脉搏：5 秒跳 9 下左右（约 108 次/分）再开始下一组；新手练腿可以每组小口喝运动饮料，防止低血糖。',
+  '刚开始一次练 1.5 小时也正常，两个月后缩短到 1 小时就是进步。',
+  '公斤只是记录，不和别人比：状态差（熬夜、没吃饭）时重量下降是正常的，按 RPE 选重量。',
+  '疲劳监测：每天自然醒后躺着测 1 分钟晨脉，算周平均；某天高出 6–12 次/分，说明疲劳，当天休息。最多练 3 天歇 1 天，不要连练 4 天。',
   '每 13 周一个阶段，第 13 周减载并复测。',
 ];
 
@@ -269,23 +282,48 @@ export const SHOULDER_RULES = [
   '超过就降重或换替代动作；连续两周没好转，去医院运动医学科或找康复师评估。',
   '暂不做：杠铃颈后推举 / 颈后下拉、直立划船、大重量站姿推举。',
   '每次训练都做弹力带外旋和面拉。',
+  '推日热身一定滚二头肌：视频说二头紧会让肩胛前倾，推的时候容易肩痛。',
+  '卧推下不去、一放就肩不舒服，多半是肩胛后倾内收能力差，不要硬往下放；拉日的坐姿开肘划船专门练这个能力。',
   '打羽毛球的日子和推日至少隔开一天。',
 ];
 
-export const WARMUP_UPPER = [
-  '伟大者伸展 每侧 5 次',
-  '胸椎开书式 每侧 8 次',
-  '弹力带外旋 2×15（右肩重点）',
-  '弹力带面拉 2×15',
-  '第一个动作先用轻重量做 1–2 组',
+// 热身内容来自视频（谭成义讲解），另加右肩保护动作
+export const WARMUP_PUSH = [
+  '小球压住胸小肌，同侧肩做扇形环绕 每侧 30 秒',
+  '泡沫轴滚胸大肌（身体撑起、膝盖离地）30 秒',
+  '泡沫轴竖放滚二头肌 每侧 30 秒',
+  '弹力带拉开 2×15：躯干不前顶，回放不完全松掉',
+  '弹力带肩部环绕 2×10：只从眼前绕到肩后，半程即可',
+  '俯卧 Y 字抬肩（下斜方）2×10：拇指朝上，只抬肩、腰不后仰',
+  '拉锯式平板（前锯肌）2×20 秒：小臂向外撑',
+  '下犬式推（倒立退阶）2×8',
+  '墙面手腕支撑 2×15 秒：掌心朝自己、五指撑住',
+  '弹力带外旋 2×15（右肩加做 1 组）',
+];
+export const WARMUP_PULL = [
+  '伟大者伸展 每侧 10 次：吸气向上旋转，眼睛看手指',
+  '弹力带肩部环绕 2×15：只从眼前绕到肩后，半程即可',
+  '泡沫轴滚胸椎：双手向上延伸保持住，再屈肩（激活前锯肌）',
+  '胸椎伸展放松（菱形肌、中下斜方）',
+  '四足跪撑、膝盖离地：吸气顶高、呼气维持 5 次',
+  '手肘顶墙对抗拉伸（背阔、大圆肌）每侧 20 秒，脚离墙越远越难',
+  '弹力带外旋 2×15（右肩加做 1 组）',
 ];
 export const WARMUP_LEGS = [
-  '动态青蛙趴 10 次',
-  '髋关节 90/90 每侧 5 次',
-  '闭眼单脚平衡 每侧 30 秒',
-  '泡沫轴：小腿、大腿前后、臀、阔筋膜张肌 各 30 秒',
-  '伟大者伸展 + 勾脚尖拉伸腘绳 20 秒',
+  '动态青蛙趴 10 次：向后推时骨盆前倾、膝盖压地对抗；向前推时骨盆后倾',
+  '动态髋关节 90/90 伸髋 每侧 5 次（进阶：手伸直上举再顶髋）',
+  '闭眼单脚站 每侧 30 秒：手不张开，站不稳说明脚踝要练',
+  '泡沫轴：胫骨前肌、小腿（加勾脚伸脚）、大腿后侧、前侧、内侧、臀、阔筋膜张肌——找痛点小幅度碾压',
+  '毛毛虫爬出 + 伟大者伸展 每侧 5 次 + 勾脚尖拉伸大腿后侧 20 秒 + 大腿内侧拉伸',
 ];
+export const WARMUP_UPPER = WARMUP_PUSH;
+
+export const SESSION_TIPS = {
+  push: ['卧推是主项：始终 RPE 8，不力竭，重量按记录慢慢涨。', '侧平举做到"失速"才算力竭，只是酸不算。'],
+  pull: ['背部重在控制：全程张力在背上，不抡不甩。', '坐姿开肘划船要慢，找中下斜方和肩胛内收的感觉。'],
+  legs: ['腿日全部不力竭，留 2–3 次余量，重点是学动作、开发髋关节。', '组间摸脉搏，5 秒约 9 下再开始；可以每组小口喝运动饮料。', '出现头晕、嘴唇发白、注意力涣散：立即停下补糖休息。'],
+  upper: ['补充日强度适中，以泵感为主，不追重量。'],
+};
 export const REST_NOTES = [
   '步行 8000 步以上',
   '髋关节 90/90 每侧 5 次',
@@ -399,14 +437,19 @@ function buildItem(it, day, isTest) {
 function coreFor(type, block) {
   const plank = ['30–45 秒', '45–60 秒', '60 秒', '60 秒'][block - 1];
   if (type === 'push') return [{ name: '卷腹', sets: 3, reps: '12–15 次' }, { name: '平板支撑', sets: 3, reps: plank }];
-  if (type === 'legs') return [{ name: '悬垂举腿 / 仰卧抬腿', sets: 3, reps: '10–12 次' }];
+  if (type === 'legs') {
+    const c = [{ name: '悬垂举腿 / 仰卧抬腿', sets: 3, reps: '10–12 次' }];
+    // 视频提到后期加入哥本哈根支撑等核心刚性训练
+    if (block >= 2) c.push({ name: '哥本哈根侧撑（短杠杆：膝盖搭凳）', sets: 2, reps: '每侧 20–30 秒' });
+    return c;
+  }
   if (type === 'upper') return [{ name: '死虫', sets: 3, reps: '每侧 8 次' }, { name: '坡度快走', sets: 1, reps: '20 分钟' }];
   return [];
 }
 
 export function sessionFor(day) {
   const t = DAY_TYPES[day.type];
-  const base = { type: day.type, title: t.name, sub: t.sub, items: [], core: [], warmup: [], notes: [] };
+  const base = { type: day.type, title: t.name, sub: t.sub, items: [], core: [], warmup: [], notes: [], tips: [] };
   if (day.type === 'rest') return { ...base, notes: REST_NOTES };
   if (day.type === 'cardio') return { ...base, notes: CARDIO_NOTES };
   const tpl = TEMPLATES[day.block - 1][day.type];
@@ -415,8 +458,19 @@ export function sessionFor(day) {
     ...base,
     items: tpl.map((it, i) => buildItem(it, day, testDay && i === 0)),
     core: coreFor(day.type, day.block),
-    warmup: day.type === 'legs' ? WARMUP_LEGS : WARMUP_UPPER,
+    warmup: { legs: WARMUP_LEGS, pull: WARMUP_PULL, push: WARMUP_PUSH }[day.type] || WARMUP_UPPER,
+    tips: SESSION_TIPS[day.type] || [],
   };
+}
+
+/** 组间休息秒数（视频：大重量低次数歇久，轻重量孤立歇短）。 */
+export function restSeconds(exKey, reps) {
+  const ex = EXERCISES[exKey];
+  const rg = parseRange(reps);
+  if (rg && rg.hi <= 6) return 240;
+  if (exKey === 'latRaise' || exKey === 'yRaise' || exKey === 'extRot') return 60;
+  if (ex?.compound) return 150;
+  return 90;
 }
 
 export function blockExercises(blockIdx) {

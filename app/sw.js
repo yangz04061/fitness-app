@@ -1,5 +1,5 @@
 // sw.js — 离线缓存。发布新版本时修改 VERSION，手机下次打开会自动更新。
-const VERSION = 'fitplan-v1.0.0';
+const VERSION = 'fitplan-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
