@@ -1,6 +1,7 @@
 // app.js — 界面：今天 / 日历 / 计划 / 饮食 / 设置。所有数据只保存在本机。
 import * as P from './plan.js';
 import * as S from './store.js';
+import * as MD from './media.js';
 
 const main = document.getElementById('main');
 const titleEl = document.getElementById('title');
@@ -33,6 +34,24 @@ function fmtWeight(ex, w) {
   if (!w) return ex.bodyweight ? '自重' : '—';
   return `${ex.perHand ? '每只 ' : ''}${w} kg`;
 }
+// ---------------------------------------------------------------- 视频按钮
+let clipReg = [];
+/** 生成"▶ 视频"按钮；clips 可以是单个片段、数组或 null。 */
+function vbtn(clips, label = '看视频', title = '', cls = '') {
+  const arr = MD.list(clips).filter(Boolean);
+  if (!arr.length) return '';
+  const id = clipReg.push({ title: title || label, clips: arr }) - 1;
+  return `<button type="button" class="vbtn ${cls}" data-action="video" data-vid="${id}" aria-label="播放视频：${esc(title || label)}">▶ ${esc(label)}</button>`;
+}
+/** 把一段要点文字拆成列表，便于扫读。 */
+function cueList(text) {
+  const parts = String(text || '').split(/[；。]/).map((s) => s.trim()).filter(Boolean);
+  return `<ul class="cues">${parts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
+}
+/** 清单：每一项后面带对应视频按钮。 */
+function mediaList(items, media, cls = 'steps') {
+  return `<ol class="${cls}">${items.map((w, i) => `<li><span>${esc(w)}</span>${vbtn(media?.[i], '看', w, 'sm')}</li>`).join('')}</ol>`;
+}
 function painOf(l) {
   const v = [l?.shoulder, l?.shoulderNext].filter((x) => typeof x === 'number');
   return v.length ? Math.max(...v) : null;
@@ -43,11 +62,13 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'today';
   const [view, arg] = h.split('/');
   const tab = view === 'day' ? 'today' : view;
-  document.querySelectorAll('.tabbar a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
+  document.querySelectorAll('.tabbar a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (tab === 'library' ? 'plan' : tab) ? 'page' : 'false'));
+  clipReg = [];
   try {
     if (view === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(arg || '')) renderDay(arg);
     else if (view === 'calendar') renderCalendar(arg);
     else if (view === 'plan') renderPlan();
+    else if (view === 'library') renderLibrary(arg);
     else if (view === 'diet') renderDiet();
     else if (view === 'settings') renderSettings();
     else renderDay(today());
@@ -88,15 +109,18 @@ function renderDay(date) {
       <span class="badge ph-${day.phase}">${esc(day.label)}</span>${log.done ? '<span class="badge ok">已完成</span>' : ''}</div>
     <h2>${esc(sess.title)} <small>${esc(sess.sub)}</small></h2>
     ${sess.items.length ? `<p class="muted">${esc(day.desc)}</p>` : ''}
-    ${sess.tips?.length ? `<ul class="tips">${sess.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>`;
+    ${sess.tips?.length ? `<ul class="tips">${sess.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(() => { const m = MD.SESSION_MEDIA[day.type] || []; return m.length ? `<p class="row">${m.map((c) => vbtn(c, c.label, `${sess.title} · ${c.label}`, 'big')).join('')}</p>` : ''; })()}</section>`;
 
   if (sess.items.length) {
     html += shoulderWarning(date);
-    html += `<details class="card"><summary><strong>热身</strong>（10–15 分钟，视频建议多做：热身越充分，大脑越快进入训练状态）</summary><ul>${sess.warmup.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>`;
+    const wKey = day.type === 'upper' ? 'push' : day.type;
+    html += `<details class="card"><summary><strong>热身</strong>（10–15 分钟，视频建议多做：热身越充分，大脑越快进入训练状态）· 每项可点 ▶ 看示范</summary>
+      ${mediaList(sess.warmup, MD.WARMUP_MEDIA[wKey])}</details>`;
     html += sess.items.map((it, i) => itemCard(date, day, it, i, log)).join('');
     if (sess.core.length) html += coreCard(date, sess, log);
   } else {
-    html += `<section class="card"><ul class="checklist">${sess.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>`;
+    html += `<section class="card">${mediaList(sess.notes, day.type === 'rest' ? MD.WARMUP_MEDIA.rest : null, 'steps checklist')}</section>`;
   }
   html += finishCard(date, log, sess.items.length > 0);
   main.innerHTML = html;
@@ -137,7 +161,8 @@ function itemCard(date, day, it, i, log) {
   return `<section class="card ex">
     <header class="ex-head"><span class="ex-no" aria-hidden="true">${i + 1}</span>
       <div><h3>${esc(ex.name)}${ex.shoulderRisk ? ' <span class="warn-ico" title="对右肩有压力">⚠<span class="vh">对右肩有压力</span></span>' : ''}</h3>
-      <p class="muted">${esc(ex.target)} · ${esc(ex.equip)}${it.side ? ' · <strong>每侧</strong>' : ''}</p></div></header>
+      <p class="muted">${esc(ex.target)} · ${esc(ex.equip)}${it.side ? ' · <strong>每侧</strong>' : ''}</p></div>
+      ${vbtn(MD.EXERCISE_MEDIA[it.key], '视频', ex.name, 'head')}</header>
     <p class="sug">建议重量 <strong>${esc(fmtWeight(ex, sug.w))}</strong><small>${esc(sug.why)}${last ? ` · 上次 ${esc(cnDate(last.date, false))}` : ''}</small></p>
     ${it.warm ? `<p class="note">热身：${esc(it.warm)}</p>` : ''}
     <div class="sets" role="group" aria-label="${esc(ex.name)} 每组记录">
@@ -145,8 +170,16 @@ function itemCard(date, day, it, i, log) {
       ${rows}
     </div>
     <details><summary>动作要点${ex.alt ? ' / 替代动作' : ''}</summary>
-      <p>${esc(ex.cue)}</p>${ex.alt ? `<p class="alt">替代：${esc(ex.alt)}</p>` : ''}${it.note ? `<p>${esc(it.note)}</p>` : ''}</details>
+      ${cueList(ex.cue)}${ex.alt ? `<p class="alt">🔁 替代：${esc(ex.alt)}</p>` : ''}${it.note ? `<p class="note">📝 ${esc(it.note)}</p>` : ''}
+      ${exClips(it.key, ex.name)}</details>
   </section>`;
+}
+
+/** 列出一个动作的全部视频片段按钮。 */
+function exClips(key, name) {
+  const clips = MD.list(MD.EXERCISE_MEDIA[key]);
+  if (!clips.length) return '';
+  return `<p class="row">${clips.map((c) => vbtn(c, c.label, `${name} · ${c.label}`, 'sm')).join('')}</p>`;
 }
 
 function setRow(date, it, s, si, v, sug) {
@@ -164,8 +197,8 @@ function setRow(date, it, s, si, v, sug) {
 
 function coreCard(date, sess, log) {
   return `<section class="card"><h3>核心 / 收尾</h3><ul class="checklist">${sess.core.map((c, i) => `
-    <li><label><input type="checkbox" data-date="${date}" data-core="${i}"${log.core?.[i] ? ' checked' : ''}>
-    ${esc(c.name)} ${c.sets} 组 × ${esc(c.reps)}</label></li>`).join('')}</ul></section>`;
+    <li class="with-v"><label><input type="checkbox" data-date="${date}" data-core="${i}"${log.core?.[i] ? ' checked' : ''}>
+    ${esc(c.name)} ${c.sets} 组 × ${esc(c.reps)}</label>${vbtn(MD.coreMedia(c.name), '看', c.name, 'sm')}</li>`).join('')}</ul></section>`;
 }
 
 function finishCard(date, log, training) {
@@ -300,12 +333,102 @@ function renderPlan() {
       <progress max="${allTrain.length}" value="${done}" aria-label="已完成训练次数">${done}</progress>
       <p class="muted">${cnDate(start)} 至 ${cnDate(days[days.length - 1].date)}，共 52 周、${allTrain.length} 次训练，已完成 ${done} 次。
       ${cur ? `今天是第 ${cur.week} 周（${esc(P.BLOCKS[cur.block - 1].short)} · ${esc(cur.label)}）。` : ''}</p>
-      <p class="muted">${esc(P.MODES[state.settings.mode])}</p></section>
+      <p class="muted">${esc(P.MODES[state.settings.mode])}</p>
+      <p class="row"><a class="btn" href="#/library">📚 动作库与视频</a>${MD.OVERVIEW_MEDIA.map((c) => vbtn(c, c.label, c.label)).join('')}</p></section>
     ${blocks}
-    <section class="card"><h3>训练原则</h3><ul>${P.PRINCIPLES.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>
-    <section class="card"><h3>右肩规则</h3><ul>${P.SHOULDER_RULES.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>
-    <p class="muted small">训练方法来源：凯圣王 · 谭成义三分化（B 站 BV17ooLBUEqS）。本计划仅作训练参考，不能代替医生或康复师对右肩的评估。</p>`;
+    <section class="card"><h3>训练原则</h3>${ruleList(P.PRINCIPLES, MD.PRINCIPLE_MEDIA)}</section>
+    <section class="card"><h3>右肩规则</h3>${ruleList(P.SHOULDER_RULES, MD.SHOULDER_MEDIA)}</section>
+    <p class="muted small">训练方法来源：凯圣王 · 谭成义三分化（B 站 BV17ooLBUEqS）。视频版权归原作者，App 只链接到 B 站播放。本计划仅作训练参考，不能代替医生或康复师对右肩的评估。</p>`;
 }
+
+function ruleList(items, media) {
+  return `<ul class="rules">${items.map((p, i) => `<li><span>${esc(p)}</span>${MD.list(media?.[i]).map((c) => vbtn(c, '看', `${c.label}`, 'sm')).join('')}</li>`).join('')}</ul>`;
+}
+
+// ================================================================ 动作库
+const LIB_GROUPS = [
+  ['推日', ['bench', 'inclineDb', 'dips', 'pushdown', 'skull', 'latRaise', 'yRaise', 'machineChest']],
+  ['拉日', ['latPull', 'sArmPull', 'neutralPull', 'dbRow', 'machineRow', 'wideRow', 'seatedRow', 'facePull', 'cableCurl', 'dbCurl']],
+  ['腿日', ['slRdl', 'dbRdl', 'bbRdl', 'bulgarian', 'goblet', 'frontSquat', 'legPress', 'backExt']],
+  ['肩部保护', ['extRot', 'facePull']],
+];
+
+function renderLibrary(focus) {
+  titleEl.textContent = '动作库';
+  const exCard = (key) => {
+    const ex = P.EXERCISES[key];
+    return `<details class="card ex lib" id="ex-${key}"${focus === key ? ' open' : ''}>
+      <summary><strong>${esc(ex.name)}</strong>${ex.shoulderRisk ? ' <span class="warn-ico">⚠</span>' : ''}
+        <span class="muted small"> ${esc(ex.target)} · ${esc(ex.equip)}</span></summary>
+      ${cueList(ex.cue)}${ex.alt ? `<p class="alt">🔁 替代：${esc(ex.alt)}</p>` : ''}
+      ${exClips(key, ex.name)}</details>`;
+  };
+  const warm = [['推日热身', P.WARMUP_PUSH, MD.WARMUP_MEDIA.push], ['拉日热身', P.WARMUP_PULL, MD.WARMUP_MEDIA.pull],
+    ['腿日热身', P.WARMUP_LEGS, MD.WARMUP_MEDIA.legs]];
+  main.innerHTML = `<section class="card"><p class="muted">点 ▶ 在 App 里播放 B 站视频，片段会自动跳到对应时间。⚠ = 对右肩有压力的动作。</p>
+      <p class="row"><a class="btn ghost" href="#/plan">‹ 返回计划</a></p></section>
+    ${LIB_GROUPS.map(([g, keys]) => `<h2 class="group">${esc(g)}</h2>${keys.map(exCard).join('')}`).join('')}
+    <h2 class="group">热身</h2>
+    ${warm.map(([t, items, media]) => `<details class="card"><summary><strong>${esc(t)}</strong></summary>${mediaList(items, media)}</details>`).join('')}
+    <h2 class="group">核心</h2>
+    <section class="card">${mediaList(MD.CORE_MEDIA.map(([k]) => k), MD.CORE_MEDIA.map(([, c]) => c))}</section>`;
+  if (focus) document.getElementById?.(`ex-${focus}`)?.scrollIntoView?.();
+}
+
+// ================================================================ 视频播放（底部弹层）
+const sheet = document.getElementById('sheet');
+const player = document.getElementById('player');
+const playerWrap = document.getElementById('player-wrap');
+const clipsEl = document.getElementById('clips');
+const sheetTitle = document.getElementById('sheet-title');
+let sheetClips = [];
+let lastFocus = null;
+
+function openSheet(entry) {
+  sheetClips = entry.clips;
+  sheetTitle.textContent = entry.title;
+  lastFocus = document.activeElement;
+  sheet.hidden = false;
+  document.body.classList.add('noscroll');
+  playClip(0);
+  sheet.querySelector('[data-sheet=close]')?.focus?.();
+}
+function playClip(i) {
+  const c = sheetClips[i];
+  if (c.search) {
+    playerWrap.hidden = true;
+    player.src = 'about:blank';
+  } else {
+    playerWrap.hidden = false;
+    playerWrap.classList.toggle('land', !c.vertical);
+    player.src = MD.embedUrl(c);
+  }
+  clipsEl.innerHTML = sheetClips.map((x, j) => `<div class="clip${j === i ? ' cur' : ''}">
+      ${x.search ? `<span>${esc(x.label)}</span>` : `<button type="button" class="link-btn" data-clip="${j}">${j === i ? '▶ ' : ''}${esc(x.label)}${x.t ? ` · ${MD.fmtT(x.t)}` : ''}</button>`}
+      <a href="${esc(MD.openUrl(x))}" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a></div>`).join('');
+}
+function closeSheet() {
+  sheet.hidden = true;
+  player.src = 'about:blank';
+  document.body.classList.remove('noscroll');
+  lastFocus?.focus?.();
+}
+sheet?.addEventListener('click', (e) => {
+  if (e.target === sheet || e.target.closest('[data-sheet=close]')) { closeSheet(); return; }
+  if (e.target.closest('[data-sheet=ratio]')) { playerWrap.classList.toggle('land'); return; }
+  const b = e.target.closest('[data-clip]');
+  if (b) playClip(Number(b.dataset.clip));
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet && !sheet.hidden) closeSheet(); });
+// 视频按钮可能出现在 main 以外（不会），统一在 main 上委托
+main.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-action=video]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const entry = clipReg[Number(b.dataset.vid)];
+  if (entry) openSheet(entry);
+}, true);
 
 // ================================================================ 饮食 + 体重
 function sparkline(entries) {
@@ -399,7 +522,7 @@ function renderSettings() {
       <p class="muted small">数据只保存在这台手机上，服务器不保存任何内容。建议每月导出一次备份；换手机或换网址时用导入恢复。</p></section>
     <section class="card"><h3>危险操作</h3>
       <button type="button" class="btn danger" data-action="reset">清除全部数据</button></section>
-    <p class="muted small center">三分化训练计划 v1.1 · 离线可用 · 数据仅存本机</p>`;
+    <p class="muted small center">三分化训练计划 v1.2 · 离线可用（视频需联网） · 数据仅存本机</p>`;
 }
 
 function onSettingChange(el) {

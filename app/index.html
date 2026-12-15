@@ -28,6 +28,19 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-panel">
+      <header class="sheet-head"><h2 id="sheet-title">视频</h2>
+        <button type="button" class="sheet-close" data-sheet="close" aria-label="关闭视频">✕</button></header>
+      <div id="player-wrap" class="player-wrap">
+        <iframe id="player" title="B 站视频播放器" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+      </div>
+      <p class="center"><button type="button" class="link-btn small" data-sheet="ratio">⇄ 切换横屏 / 竖屏比例</button></p>
+      <div id="clips" class="clips"></div>
+      <p class="muted small">视频来自 B 站，需要联网。内嵌播放器画质较低或播放不了时，点"在 B 站打开"（已安装 B 站 App 会直接跳转并定位到对应时间）。</p>
+    </div>
+  </div>
+
   <nav class="tabbar" aria-label="主导航">
     <a href="#/today" data-tab="today"><span class="ico" aria-hidden="true">🏋️</span>今天</a>
     <a href="#/calendar" data-tab="calendar"><span class="ico" aria-hidden="true">📅</span>日历</a>
