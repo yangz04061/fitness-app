@@ -1,0 +1,11 @@
+# 群晖 Container Manager → 项目 → 新增，路径选择本目录即可。
+services:
+  fitplan:
+    image: nginx:1.27.3-alpine
+    container_name: fitplan
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
