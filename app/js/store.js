@@ -7,7 +7,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export function defaultState() {
   return {
     version: 1,
-    settings: { startDate: snapToMonday(fmtLocal(new Date())), mode: '3', trainTime: '19:00' },
+    settings: { startDate: snapToMonday(fmtLocal(new Date())), mode: '3', trainTime: '19:00', videoMode: 'app' },
     logs: {}, // { 'YYYY-MM-DD': { ex: { key: [{w,r,rpe,done,t,k}] }, core: {}, shoulder, shoulderNext, note, done } }
     body: [], // [{ date, weight, waist }]
   };
@@ -20,6 +20,7 @@ function normalize(s) {
   if (!DATE_RE.test(set.startDate)) set.startDate = d.settings.startDate;
   if (!Object.prototype.hasOwnProperty.call(MODES, set.mode)) set.mode = '3';
   if (!/^\d{2}:\d{2}$/.test(set.trainTime)) set.trainTime = '19:00';
+  if (!['app', 'web', 'embed'].includes(set.videoMode)) set.videoMode = 'app';
   const logs = {};
   if (s.logs && typeof s.logs === 'object') {
     for (const [k, v] of Object.entries(s.logs)) if (DATE_RE.test(k) && v && typeof v === 'object') logs[k] = v;

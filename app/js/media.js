@@ -106,6 +106,23 @@ export function fmtT(t) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
+// BV 号 → av 号（B 站公开的换算规则），B 站 App 的 URL Scheme 用 av 号最稳妥
+const BV_TABLE = 'FcwAPNKTMug3GV5Lj7EJnHpWsx4tb8haYeviqBz6rkCy12mUSDQX9RdoZf';
+export function bv2av(bvid) {
+  const a = Array.from(bvid);
+  [a[3], a[9]] = [a[9], a[3]];
+  [a[4], a[7]] = [a[7], a[4]];
+  const n = a.slice(3).reduce((acc, ch) => acc * 58n + BigInt(BV_TABLE.indexOf(ch)), 0n);
+  return ((n & 2251799813685247n) ^ 23442827791579n).toString();
+}
+
+/** 直接唤起 B 站 App 并跳到对应时间（start_progress 单位为毫秒）。 */
+export function appUrl(v) {
+  if (v.search) return `bilibili://search?keyword=${encodeURIComponent(v.search)}`;
+  const q = v.t ? `?start_progress=${v.t * 1000}` : '';
+  return `bilibili://video/${bv2av(v.bvid)}${q}`;
+}
+
 export function embedUrl(v) {
   const q = new URLSearchParams({ isOutside: 'true', bvid: v.bvid, p: '1', t: String(v.t || 0), autoplay: '1', danmaku: '0', high_quality: '1' });
   return `https://player.bilibili.com/player.html?${q}`;

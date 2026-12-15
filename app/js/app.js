@@ -384,28 +384,46 @@ const sheetTitle = document.getElementById('sheet-title');
 let sheetClips = [];
 let lastFocus = null;
 
+const cspNote = document.getElementById('csp-note');
+let cur = 0;
+
+// 服务器还在用旧 nginx.conf（没放行 B 站播放器）时，浏览器会触发 CSP 违规事件
+document.addEventListener('securitypolicyviolation', (e) => {
+  if (String(e.violatedDirective || e.effectiveDirective || '').startsWith('frame-src') && cspNote) cspNote.hidden = false;
+});
+
 function openSheet(entry) {
   sheetClips = entry.clips;
   sheetTitle.textContent = entry.title;
   lastFocus = document.activeElement;
   sheet.hidden = false;
   document.body.classList.add('noscroll');
-  playClip(0);
+  selectClip(0);
   sheet.querySelector('[data-sheet=close]')?.focus?.();
 }
-function playClip(i) {
+
+/** 选中一个片段。内嵌播放器默认不加载（iPhone 上经常放不了），按"内嵌试播"或在设置里选"内嵌"才加载。 */
+function selectClip(i, forceEmbed = false) {
+  cur = i;
   const c = sheetClips[i];
-  if (c.search) {
-    playerWrap.hidden = true;
-    player.src = 'about:blank';
-  } else {
-    playerWrap.hidden = false;
-    playerWrap.classList.toggle('land', !c.vertical);
-    player.src = MD.embedUrl(c);
-  }
-  clipsEl.innerHTML = sheetClips.map((x, j) => `<div class="clip${j === i ? ' cur' : ''}">
-      ${x.search ? `<span>${esc(x.label)}</span>` : `<button type="button" class="link-btn" data-clip="${j}">${j === i ? '▶ ' : ''}${esc(x.label)}${x.t ? ` · ${MD.fmtT(x.t)}` : ''}</button>`}
-      <a href="${esc(MD.openUrl(x))}" target="_blank" rel="noopener noreferrer">在 B 站打开 ↗</a></div>`).join('');
+  const embed = !c.search && (forceEmbed || state.settings.videoMode === 'embed');
+  playerWrap.hidden = !embed;
+  document.getElementById('ratio-row').hidden = !embed;
+  player.src = embed ? MD.embedUrl(c) : 'about:blank';
+  if (embed) playerWrap.classList.toggle('land', !c.vertical);
+  const ts = c.t ? MD.fmtT(c.t) : '';
+  const appFirst = state.settings.videoMode !== 'web';
+  const appBtn = `<a class="btn${appFirst ? '' : ' ghost'}" href="${esc(MD.appUrl(c))}" data-open="app">📱 B 站 App 打开${ts ? `（${ts}）` : ''}</a>`;
+  const webBtn = `<a class="btn${appFirst ? ' ghost' : ''}" href="${esc(MD.openUrl(c))}" target="_blank" rel="noopener noreferrer" data-open="web">🌐 浏览器打开</a>`;
+  clipsEl.innerHTML = `
+    <div class="open-box">
+      <p class="now"><strong>${esc(c.label)}</strong>${ts ? `<span class="ts">从 ${ts} 开始</span>` : ''}</p>
+      <p class="row center">${appFirst ? appBtn + webBtn : webBtn + appBtn}
+        ${c.search || embed ? '' : '<button type="button" class="btn ghost" data-sheet="embed">▶ 内嵌试播</button>'}</p>
+      ${ts ? `<p class="muted small">如果打开后没有自动跳到 ${ts}，把进度条拖到 ${ts} 即可。</p>` : ''}
+    </div>
+    ${sheetClips.length > 1 ? `<h3 class="small muted">全部片段（${sheetClips.length}）</h3>` + sheetClips.map((x, j) => `<div class="clip${j === i ? ' cur' : ''}">
+      <button type="button" class="link-btn" data-clip="${j}">${j === i ? '▶ ' : ''}${esc(x.label)}${x.t ? ` · ${MD.fmtT(x.t)}` : ''}</button></div>`).join('') : ''}`;
 }
 function closeSheet() {
   sheet.hidden = true;
@@ -416,8 +434,9 @@ function closeSheet() {
 sheet?.addEventListener('click', (e) => {
   if (e.target === sheet || e.target.closest('[data-sheet=close]')) { closeSheet(); return; }
   if (e.target.closest('[data-sheet=ratio]')) { playerWrap.classList.toggle('land'); return; }
+  if (e.target.closest('[data-sheet=embed]')) { selectClip(cur, true); return; }
   const b = e.target.closest('[data-clip]');
-  if (b) playClip(Number(b.dataset.clip));
+  if (b) selectClip(Number(b.dataset.clip));
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet && !sheet.hidden) closeSheet(); });
 // 视频按钮可能出现在 main 以外（不会），统一在 main 上委托
@@ -513,6 +532,13 @@ function renderSettings() {
       <label class="field">训练时间（用于日历提醒）
         <input type="time" data-setting="trainTime" value="${esc(s.trainTime)}"></label>
       <p class="muted small">修改开始日期或训练次数后，日历会重新排列。已记录的数据按日期保留。</p></section>
+    <section class="card"><h3>视频</h3>
+      <label class="field">点 ▶ 后优先用
+        <select data-setting="videoMode">
+          ${[['app', 'B 站 App（推荐，自动跳到时间点）'], ['web', '浏览器（没装 B 站 App 时）'], ['embed', 'App 内嵌播放器（不稳定）']]
+            .map(([k, v]) => `<option value="${k}"${k === s.videoMode ? ' selected' : ''}>${esc(v)}</option>`).join('')}
+        </select></label>
+      <p class="muted small">iPhone 上 B 站内嵌播放器经常放不了（B 站对外链播放的限制，和 Safari 拦截第三方 Cookie 有关），所以默认改为直接唤起 B 站 App。</p></section>
     <section class="card"><h3>日历 / 备份</h3>
       <p class="row"><button type="button" class="btn" data-action="export-ics">导出到 iPhone 日历（.ics）</button></p>
       <p class="muted small">包含 52 周所有训练日和有氧日。在主屏幕 App 里没反应时，用 Safari 打开同一网址再导出。</p>
@@ -522,7 +548,7 @@ function renderSettings() {
       <p class="muted small">数据只保存在这台手机上，服务器不保存任何内容。建议每月导出一次备份；换手机或换网址时用导入恢复。</p></section>
     <section class="card"><h3>危险操作</h3>
       <button type="button" class="btn danger" data-action="reset">清除全部数据</button></section>
-    <p class="muted small center">三分化训练计划 v1.2 · 离线可用（视频需联网） · 数据仅存本机</p>`;
+    <p class="muted small center">三分化训练计划 v1.3 · 离线可用（视频需联网） · 数据仅存本机</p>`;
 }
 
 function onSettingChange(el) {

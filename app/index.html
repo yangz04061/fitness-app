@@ -32,12 +32,13 @@
     <div class="sheet-panel">
       <header class="sheet-head"><h2 id="sheet-title">视频</h2>
         <button type="button" class="sheet-close" data-sheet="close" aria-label="关闭视频">✕</button></header>
-      <div id="player-wrap" class="player-wrap">
-        <iframe id="player" title="B 站视频播放器" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
-      </div>
-      <p class="center"><button type="button" class="link-btn small" data-sheet="ratio">⇄ 切换横屏 / 竖屏比例</button></p>
       <div id="clips" class="clips"></div>
-      <p class="muted small">视频来自 B 站，需要联网。内嵌播放器画质较低或播放不了时，点"在 B 站打开"（已安装 B 站 App 会直接跳转并定位到对应时间）。</p>
+      <div id="player-wrap" class="player-wrap" hidden>
+        <iframe id="player" title="B 站视频播放器" src="about:blank" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p id="ratio-row" class="center" hidden><button type="button" class="link-btn small" data-sheet="ratio">⇄ 切换内嵌播放器横屏 / 竖屏比例</button></p>
+      <p id="csp-note" class="alert small" hidden>内嵌播放器被服务器配置拦截了：请把新的 nginx.conf 覆盖到群晖，并在 Container Manager 里重启 fitplan 容器。</p>
+      <p class="muted small">视频来自 B 站，需要联网。推荐用 B 站 App 打开：画质高、能投屏；没装 App 就用浏览器打开。内嵌播放器在 iPhone 上常因 B 站限制无法播放，只作备用。</p>
     </div>
   </div>
 

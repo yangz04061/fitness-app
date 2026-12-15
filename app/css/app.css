@@ -225,3 +225,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .clip a { white-space: nowrap; }
 .link-btn { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--fg); text-align: left; cursor: pointer; }
 body.noscroll { overflow: hidden; }
+
+/* 视频打开方式 */
+.open-box { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.open-box .now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.open-box .ts { color: #fb7299; font-weight: 700; font-variant-numeric: tabular-nums; }
+.open-box .btn { flex: 1 1 140px; text-align: center; }
+#csp-note { padding: 8px 10px; border-radius: 8px; background: var(--bg); }
